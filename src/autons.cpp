@@ -494,9 +494,9 @@ void left1_4(){
     chassis.arcade(-127, 0);
     pros::delay(1000);
     cintake(0);
-    chassis.turnToPoint(20, -62, 1000, {.minSpeed = 20, .earlyExitRange = 5});
+    chassis.turnToPoint(21, -62, 1000, {.minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
-    chassis.moveToPoint(22, -62, 700);
+    chassis.moveToPoint(23, -62, 700);
     chassis.waitUntilDone();
     chassis.turnToPoint(26, -70, 1000, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
