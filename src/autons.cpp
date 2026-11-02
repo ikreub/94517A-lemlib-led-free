@@ -42,9 +42,9 @@ void left2_2(){
     pros::delay(100);
     intake.move(127);
     Wrist.set(true);
-    pros::delay(600);
+    pros::delay(800);
     Wrist.set(false);
-    pros::delay(200);
+    pros::delay(800);
     chassis.moveToPoint(-4, -48, 1000, {.minSpeed = 10, .earlyExitRange = 8});
     chassis.waitUntilDone(); 
     chassis.turnToPoint(-28, -72, 1000, {.forwards = false, .minSpeed = 10, .earlyExitRange = 5});
@@ -488,11 +488,11 @@ void left1_4(){
     chassis.waitUntilDone();
     Wrist.set(true);
     cintake(127);
-    pros::delay(200);
+    pros::delay(800);
     Wrist.set(false);
     intake.move(0);
     chassis.arcade(-127, 0);
-    pros::delay(1000);
+    pros::delay(800);
     cintake(0);
     chassis.turnToPoint(21, -62, 1000, {.minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
@@ -500,8 +500,10 @@ void left1_4(){
     chassis.waitUntilDone();
     chassis.turnToPoint(26, -70, 1000, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
-    chassis.arcade(-127, 20);
+    chassis.arcade(-127, 0);
     cintake(127);
+    pros::delay(300);
+    chassis.tank(0, -127);
     wait_until_dsen(1000, 50);
     Claw.set(true);
     voltage = 127;
@@ -555,12 +557,13 @@ void left1_4(){
     voltage = 127;
     chassis.turnToPoint(24, -48, 1000, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
-    chassis.moveToPoint(24, -48, 1000, {.forwards = false, .maxSpeed = 80, .minSpeed = 30, .earlyExitRange = 8});
+    chassis.moveToPoint(24, -48, 1000, {.forwards = false, .maxSpeed = 80, .minSpeed = 30, .earlyExitRange = 12});
     pros::delay(500);
     voltage = 0;
     chassis.waitUntilDone();
-    chassis.arcade(-127, 0);
-    voltage = -127;
-    wait_until_lift(500);
+    pros::delay(300);
+    chassis.arcade(-30, 0);
+    voltage = -60;
+    wait_until_lift(1000);
     Claw.set(false);
 }
