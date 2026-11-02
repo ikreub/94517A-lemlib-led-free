@@ -11,6 +11,7 @@
 #include <iostream>
 
 inline pros::adi::Led led('C', 20);
+inline pros::adi::Led led2('D', 20);
 
 class ScaledIMU : public pros::Imu {
 public:
