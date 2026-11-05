@@ -176,50 +176,7 @@ void right2_2(){
     pros::delay(300);
 }
 
-void matchloadleft(double Voltage, double extra = 0){
-    chassis.moveToPoint(-60, -40, 1000, {.minSpeed = 10, .earlyExitRange = 12});
-    chassis.waitUntilDone();
-    chassis.turnToHeading(0, 1000);
-    chassis.waitUntilDone();
-    pros::delay(100);
-    chassis.setPose(left.get_distance() / 25.4 - 66.5, fmax(back_right.get_distance(), back_left.get_distance()) / 25.4 - 67, 0);
-    Claw.set(true);
-    cintake(127);
-    chassis.moveToPoint(-60, -72, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 10});
-    chassis.waitUntilDone();
-    chassis.arcade(-30,0);
-    wait_until_dsen(1000, 40);
-    chassis.arcade(30, 0);
-    voltage = 20;
-    pros::delay(500);
-    cintake(0);
-    chassis.moveToPoint(-60, -48, 1000, {.minSpeed = 10, .earlyExitRange = 10});
-    chassis.waitUntilDone();
-    chassis.turnToHeading(0, 1000);
-    chassis.waitUntilDone();
-    chassis.setPose(left.get_distance() / 25.4 - 66.5, fmax(back_right.get_distance(), back_left.get_distance()) / 25.4 - 67, 0);
-    chassis.turnToPoint(-24, -48, 500, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
-    chassis.waitUntilDone();
-    voltage = Voltage;
-    chassis.moveToPoint(-24, -48, 1500, {.forwards = false, .maxSpeed = 60, .minSpeed = 30, .earlyExitRange = 12});
-    chassis.waitUntilDone();
-    chassis.arcade(-30, 0);
-    pros::delay(extra);
-    voltage = -80;
-    wait_until_claw(1000);
-    voltage = 40;
-    pros::delay(500);
-    voltage = -127;
-    chassis.arcade(60, 0);
-    pros::delay(300);
-}
-
-void matchloadright(double Voltage, double extra = 0){
-    voltage = 10;
-    pros::delay(100);
-    chassis.arcade(60, 0);
-    pros::delay(300);
-    voltage = -20;
+void matchloadother(double Voltage, double extra = 0, bool upsideDown = false){
     chassis.moveToPoint(60, -48, 1000, {.minSpeed = 10, .earlyExitRange = 12});
     chassis.waitUntilDone();
     chassis.turnToHeading(0, 1000);
@@ -227,9 +184,58 @@ void matchloadright(double Voltage, double extra = 0){
     pros::delay(100);
     double angle = chassis.getPose().theta;
     chassis.setPose(72 - trueDist(right.get_distance(), angle, 4.5, 3.5), fmax(trueDist(back_right.get_distance(), angle, 5, -4), trueDist(back_left.get_distance(), angle, 5, 4)) - 72, angle);
+    wait_until_button();
     Claw.set(true);
     cintake(127);
-    chassis.moveToPoint(60, -72, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 15});
+    chassis.moveToPoint(61, -70, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 15});
+    chassis.waitUntilDone();
+    chassis.arcade(-60,0);
+    wait_until_dsen(1000, 50);
+    chassis.arcade(30, 0);
+    pros::delay(500);
+    cintake(0);
+    voltage = 20;
+    chassis.moveToPoint(48, -48, 1000, {.minSpeed = 10, .earlyExitRange = 10});
+    chassis.waitUntilDone();
+    chassis.turnToPoint(48, -24, 500, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
+    chassis.waitUntilDone();
+    voltage = Voltage;
+    chassis.moveToPoint(48, -24, 1500, {.forwards = false, .maxSpeed = 60, .minSpeed = 30, .earlyExitRange = 12});
+    chassis.waitUntilDone();
+    chassis.arcade(-30, 0);
+    pros::delay(extra);
+    voltage = -80;
+    wait_until_claw(1000);
+    if(upsideDown){
+        pros::delay(100);
+        voltage = 60;
+        pros::delay(200);
+        Claw.set(true);
+        pros::delay(200);
+        cintake(-127);
+        pros::delay(300);
+        Claw.set(false);
+    }else{
+        voltage = 20;
+    pros::delay(100);
+    }
+    chassis.arcade(60, 0);
+    pros::delay(300);
+    voltage = -50;
+}
+
+void matchloadright(double Voltage, double extra = 0){
+    chassis.moveToPoint(60, -48, 1000, {.minSpeed = 10, .earlyExitRange = 12});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1000);
+    chassis.waitUntilDone();
+    pros::delay(100);
+    double angle = chassis.getPose().theta;
+    chassis.setPose(72 - trueDist(right.get_distance(), angle, 4.5, 3.5), fmax(trueDist(back_right.get_distance(), angle, 5, -4), trueDist(back_left.get_distance(), angle, 5, 4)) - 72, angle);
+    wait_until_button();
+    Claw.set(true);
+    cintake(127);
+    chassis.moveToPoint(61, -70, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 15});
     chassis.waitUntilDone();
     chassis.arcade(-60,0);
     wait_until_dsen(1000, 50);
@@ -250,50 +256,55 @@ void matchloadright(double Voltage, double extra = 0){
     pros::delay(extra);
     voltage = -80;
     wait_until_claw(1000);
+    voltage = 10;
+    pros::delay(100);
+    chassis.arcade(60, 0);
+    pros::delay(300);
+    voltage = -50;
 }
 
 void lift_test(){
-    angleReset(-90, back_right.get_distance(), back_left.get_distance(), -4, 4);
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
-    // chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
-    // chassis.waitUntilDone();
+    //angleReset(-90, back_right.get_distance(), back_left.get_distance(), -4, 4);
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(180, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
+    chassis.turnToHeading(0, 1500, {.direction = lemlib::AngularDirection::CW_CLOCKWISE, .maxSpeed = 60});
+    chassis.waitUntilDone();
 
 
     // chassis.setPose(6.5,-63, 180);
@@ -354,7 +365,7 @@ void left1_4(){
     cintake(0);
     chassis.turnToPoint(21, -62, 600, {.minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
-    chassis.moveToPoint(23, -62, 400, {.minSpeed = 70});
+    chassis.moveToPoint(21, -62, 400, {.minSpeed = 70});
     chassis.waitUntilDone();
     chassis.turnToPoint(26, -70, 1000, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
@@ -369,7 +380,7 @@ void left1_4(){
     chassis.waitUntilDone();
     cintake(0);
     chassis.moveToPoint(8, -48, 1000, {.minSpeed = 10, .earlyExitRange = 5});
-    pros::delay(150);
+    pros::delay(50);
     voltage = 0;
     chassis.waitUntilDone();
     chassis.turnToPoint(24, -48, 1000, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
@@ -393,13 +404,13 @@ void left1_4(){
     voltage = 127;
     chassis.turnToPoint(28, -48, 1000, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
-    chassis.moveToPoint(28, -48, 1000, {.forwards = false, .maxSpeed = 80, .minSpeed = 30, .earlyExitRange = 8});
-    pros::delay(300);
+    chassis.moveToPoint(28, -48, 1000, {.forwards = false, .maxSpeed = 80, .minSpeed = 30, .earlyExitRange = 10});
+    pros::delay(100);
     voltage = 0;
     chassis.waitUntilDone();
-    chassis.arcade(-127, 0);
+    chassis.arcade(-30, 0);
     voltage = -127;
-    wait_until_lift(700);
+    wait_until_lift(500);
     Claw.set(false);
     voltage = -50;
     chassis.arcade(60, 0);
@@ -416,21 +427,27 @@ void left1_4(){
     chassis.turnToPoint(24, -48, 1000, {.forwards = false, .minSpeed = 20, .earlyExitRange = 5});
     chassis.waitUntilDone();
     chassis.moveToPoint(24, -48, 1000, {.forwards = false, .maxSpeed = 90, .minSpeed = 30, .earlyExitRange = 12});
-    pros::delay(500);
+    pros::delay(200);
     voltage = 0;
     chassis.waitUntilDone();
     pros::delay(300);
     chassis.arcade(-30, 0);
     voltage = -80;
-    wait_until_lift(1000);
+    wait_until_lift(700);
     Claw.set(false);
 }
 
 void skills(){
     left1_4();
-    chassis.moveToPoint(60, -48, 1000, {.maxSpeed = 80, .minSpeed = 10, .earlyExitRange = 8});
-    chassis.waitUntilDone();
-    chassis.turnToPoint(60, -73, 1000, {.forwards = false});
-    chassis.waitUntilDone();
-    chassis.setPose(72 - trueDist(right.get_distance(), chassis.getPose().theta, 4.5, 3.5), fmax(trueDist(back_right.get_distance(), chassis.getPose().theta, 5, -4), trueDist(back_left.get_distance(), chassis.getPose().theta, 5, 4)) - 72, chassis.getPose().theta);
+    // chassis.moveToPoint(60, -48, 1000, {.maxSpeed = 80, .minSpeed = 10, .earlyExitRange = 8});
+    // chassis.waitUntilDone();
+    // chassis.turnToPoint(60, -73, 1000, {.forwards = false});
+    // chassis.waitUntilDone();
+    // chassis.setPose(72 - trueDist(right.get_distance(), chassis.getPose().theta, 4.5, 3.5), fmax(trueDist(back_right.get_distance(), chassis.getPose().theta, 5, -4), trueDist(back_left.get_distance(), chassis.getPose().theta, 5, 4)) - 72, chassis.getPose().theta);
+    matchloadright(70);
+    matchloadother(40, 0, true);
+    matchloadother(50);
+    matchloadother(70);
+    matchloadother(80, 200);
+    matchloadother(90, 300);
 }

@@ -138,13 +138,13 @@ void competition_initialize() {}
 void autonomous() {
     switch (page) {
     case 0:
-        left1_4();
+        skills();
         break;
     case 1:
         left2_2();
         break;
     case 2:
-        right2_2();
+        lift_test();
         break;
     case 3:
         skills();
