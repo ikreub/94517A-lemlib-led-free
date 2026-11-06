@@ -184,10 +184,11 @@ void matchloadother(double Voltage, double extra = 0, bool upsideDown = false){
     pros::delay(100);
     double angle = chassis.getPose().theta;
     chassis.setPose(72 - trueDist(right.get_distance(), angle, 4.5, 3.5), fmax(trueDist(back_right.get_distance(), angle, 5, -4), trueDist(back_left.get_distance(), angle, 5, 4)) - 72, angle);
-    wait_until_button();
+    ////wait_until_button();
     Claw.set(true);
     cintake(127);
-    chassis.moveToPoint(62, -70, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 15});
+    chassis.turnToPoint(63, -70, 1000, {.forwards = false, .maxSpeed = 80, .minSpeed = 20, .earlyExitRange = 5});
+    chassis.moveToPoint(63, -70, 1000, {.forwards = false, .maxSpeed = 80, .minSpeed = 10, .earlyExitRange = 15});
     chassis.waitUntilDone();
     chassis.arcade(-60,0);
     wait_until_dsen(1000, 50);
@@ -232,7 +233,7 @@ void matchloadright(double Voltage, double extra = 0){
     pros::delay(100);
     double angle = chassis.getPose().theta;
     chassis.setPose(72 - trueDist(right.get_distance(), angle, 4.5, 3.5), fmax(trueDist(back_right.get_distance(), angle, 5, -4), trueDist(back_left.get_distance(), angle, 5, 4)) - 72, angle);
-    wait_until_button();
+    //wait_until_button();
     Claw.set(true);
     cintake(127);
     chassis.moveToPoint(62, -70, 1000, {.forwards = false, .maxSpeed = 80, .earlyExitRange = 15});
@@ -325,7 +326,7 @@ void lift_test(){
     // chassis.waitUntilDone();
     // chassis.turnToPoint(26, -70, 1000, {.forwards = false, .minSpeed = 10, .earlyExitRange = 5});
     // chassis.waitUntilDone();
-    // wait_until_button();
+    // //wait_until_button();
     // cintake(127, true);
     // Claw.set(true);
     // chassis.moveToPoint(26, -70, 1000, {.forwards = false, .maxSpeed = 60});
@@ -444,10 +445,12 @@ void skills(){
     // chassis.turnToPoint(60, -73, 1000, {.forwards = false});
     // chassis.waitUntilDone();
     // chassis.setPose(72 - trueDist(right.get_distance(), chassis.getPose().theta, 4.5, 3.5), fmax(trueDist(back_right.get_distance(), chassis.getPose().theta, 5, -4), trueDist(back_left.get_distance(), chassis.getPose().theta, 5, 4)) - 72, chassis.getPose().theta);
-    matchloadright(80, 300);
-    matchloadother(40, 0, true);
-    matchloadother(60);
-    matchloadother(70);
-    matchloadother(80, 200);
-    matchloadother(90, 300);
+    matchloadright(90, 300);
+    chassis.turnToPoint(0,0, 1000);
+    chassis.moveToPoint(0,0, 1000);
+    // matchloadother(40, 0, true);
+    // matchloadother(60);
+    // matchloadother(70);
+    // matchloadother(80, 200);
+    // matchloadother(90, 300);
 }
