@@ -1,9 +1,10 @@
 #include "../include/RAMSETE/motor.hpp"
 
-Motor::Motor(std::int8_t port, double output_rpm, function<double, double, double, double, std::uint32_t> vel_controller) :
+Motor::Motor(std::int8_t port, double output_rpm, motor_consts motor_constants, function<double, double, double, double, std::uint32_t, motor_consts> vel_controller) :
     pros::Motor(port, pros::v5::MotorGears::blue), 
     vel_controller(vel_controller), 
-    gear_ratio(output_rpm / 600){
+    gear_ratio(output_rpm / 600),
+    motor_constants(motor_constants){
     
 }
 

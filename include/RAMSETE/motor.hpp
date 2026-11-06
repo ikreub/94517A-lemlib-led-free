@@ -22,7 +22,7 @@ class function {
 class Motor : public pros::Motor {
     private:
     
-    function<double, double, double, double, std::uint32_t> vel_controller;
+    function<double, double, double, double, std::uint32_t, motor_consts> vel_controller;
 
     double gear_ratio;
 
@@ -32,10 +32,12 @@ class Motor : public pros::Motor {
 
     double current_velocity = 0;
 
-    public:
-    Motor(std::int8_t port, double output_rpm, function<double, double, double, double, std::uint32_t> vel_controller = function<double, double, double, double, std::uint32_t>(nullptr));
+    motor_consts motor_constants;
 
-    void set_vel_controller(function<double, double, double, double, std::uint32_t> velocity_controller);
+    public:
+    Motor(std::int8_t port, double output_rpm, motor_consts motor_constants, function<double, double, double, double, std::uint32_t, motor_consts> vel_controller = function<double, double, double, double, std::uint32_t, motor_consts>(nullptr));
+
+    void set_vel_controller(function<double, double, double, double, std::uint32_t, motor_consts> velocity_controller);
     
     void move(std::uint8_t speed);
 
