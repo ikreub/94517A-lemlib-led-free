@@ -66,13 +66,13 @@ void initialize() {
                 pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
                 break;
             case 1:
-                pros::lcd::print(0, "safe left", nullptr);
+                pros::lcd::print(0, "more left", nullptr);
                 break;
             case 2:
-                pros::lcd::print(0,"safe right", nullptr);
+                pros::lcd::print(0,"safe left", nullptr);
                 break;
             case 3:
-                pros::lcd::print(0, "skills", nullptr);
+                pros::lcd::print(0, "safe right", nullptr);
             // delay to save resources
             }
             switch(p){
@@ -138,16 +138,16 @@ void competition_initialize() {}
 void autonomous() {
     switch (page) {
     case 0:
-        skills();
+        elims();
         break;
     case 1:
-        left2_2();
+        left1_4();
         break;
     case 2:
-        lift_test();
+        left1_3();
         break;
     case 3:
-        skills();
+        right2_2();
         break;
     }
 }

@@ -9,3 +9,6 @@ void skills();
 void lift_test();
 
 void left1_4();
+void left1_3();
+
+void elims();
