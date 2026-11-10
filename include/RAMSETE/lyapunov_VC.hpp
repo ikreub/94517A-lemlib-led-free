@@ -120,6 +120,10 @@ class lydt{
         Tal = linear;
     }
 
+    double get_max_velocity(){
+        return max_linear;
+    }
+
     void velocity_control(){
         double v_left = std::accumulate(left_motors.get_actual_velocity_all().begin(), left_motors.get_actual_velocity_all().end(), 0) / double(left_motors.size());
         double v_right = std::accumulate(right_motors.get_actual_velocity_all().begin(), right_motors.get_actual_velocity_all().end(), 0) / double(right_motors.size());

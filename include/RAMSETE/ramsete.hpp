@@ -53,6 +53,17 @@ class path{
     virtual pos get_second_derivative(double t){return pos(0,0);}
 };
 
+struct path_data{
+    double x;
+    double y;
+    double theta;
+    double linear_v;
+    double angular_v;
+    double linear_a;
+    double angular_a;
+    uint32_t time;
+};
+
 
 inline double PNR(double start, double target_legnth, int iterations, path Path){
     double dist = 0;
@@ -100,24 +111,67 @@ struct ramsete_params{
     std::vector<time_speed> dynamic_max = {{0, 1}};
     double endSpeed = 0;
     uint32_t extraTime = 100;
-    double path_density = 1;
+    double path_density_in = 1;
     double error_range = 10;
 };
 
 class ramsete{
     private:
 
-    MotorGroup& left_motors;
-    MotorGroup& right_motors;
+    double eMass;
+
+    double A;
+
+    double B;
+
+    double b;
+    double zetta;
+
+    double track_width;
+
+    bool enabled = false;
+
+    lydt velocity_controller;
+
+    pros::MotorGroup& left_motors;
+    pros::MotorGroup& right_motors;
 
     double gear_ratio = 450;
 
     std::vector<pose> targets;
 
+    std::vector<pose> Vl;
+    
+    std::vector<pose> Va;
+    
+    std::vector<pose> Al;
+    
+    std::vector<pose> Aa;
+
+    std::vector<std::uint32_t> times;
+
+    std::size_t I = 0;
+
     void generate_path(path Path, ramsete_params params);
 
+    double curvature(double t, path Path);
+
     public:
-    ramsete(MotorGroup& left_motors, MotorGroup& right_motors, double rpm_output, double kleft, double kright);
+    ramsete(pros::MotorGroup& left_motors, 
+            pros::MotorGroup& right_motors, 
+            double b,
+            double zetta,
+            double ka, 
+            double kl, 
+            double rpm, 
+            double Motors_per_side, 
+            double robot_mass, 
+            double robot_width, 
+            double robot_length,
+            double track_width,
+            double wheel_diameter,
+            double average_mass_of_wheel,
+            int wheels_per_side);
 
     void init();
 
