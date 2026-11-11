@@ -1,6 +1,7 @@
 #pragma once
-#include "motor.hpp"
 #include <numeric>
+#include <cmath>
+#include "api.h"
 
 
 class Mi{
@@ -19,29 +20,6 @@ class dr4bMi : private Mi{
     double get(double position) override {
         double Cos = cos(position);
         return A + B * Cos * Cos;
-    }
-};
-
-class wheelMi : private Mi{
-    private:
-    double inertia;
-    public:
-    wheelMi(double robot_mass, double robot_width, double robot_length, double robot_track_width, double wheel_size, double mass_of_wheel, int num_of_wheels) :
-        inertia((robot_mass * (1 + (robot_length * robot_length + robot_width * robot_width) / 3 / robot_track_width / robot_track_width) + num_of_wheels * mass_of_wheel) / 2){}
-
-    double get(double position) override {return inertia;}
-};
-
-class lyapunov : public VC{
-    private:
-    double k;
-    motor_consts mcs;
-    Mi J;
-    public:
-    lyapunov(const double k, const motor_consts motor_consts, Mi mi) : k(k), mcs(motor_consts), J(mi){}
-
-    double set_velocity(double velocity, double target_v, double target_a, double position, std::uint32_t time) override{
-        return std::clamp(mcs.Ke * velocity + (target_a - k * (velocity - target_v)) * mcs.Ra * J.get(position) / mcs.Kt, -12.0, 12.0);
     }
 };
 
@@ -124,9 +102,15 @@ class lydt{
         return max_linear;
     }
 
-    void velocity_control(){
+    void velocity_control(bool forwards = true){
         double v_left = std::accumulate(left_motors.get_actual_velocity_all().begin(), left_motors.get_actual_velocity_all().end(), 0) / double(left_motors.size());
         double v_right = std::accumulate(right_motors.get_actual_velocity_all().begin(), right_motors.get_actual_velocity_all().end(), 0) / double(right_motors.size());
+
+        if(!forwards){
+            double holder = v_left;
+            v_left = v_right;
+            v_right = holder;
+        }
 
         v_left = v_left * M_PI / 30;
         v_right = v_right * M_PI / 30;
@@ -135,14 +119,14 @@ class lydt{
         double Pl = -kl * wheel_radius * (v_left + v_right) / 2 + kl * Tvl + Tal;
 
         double Vl = Kl * Pl + Ka * Pa + Ke * v_left;
-        double Vr = Kl * Pl - Ka * Pa + Ke * v_left;
+        double Vr = Kl * Pl - Ka * Pa + Ke * v_right;
 
-        double max = std::max(fabs(Vl), fabs(Vr));
+        double max = fmax(12, fmax(fabs(Vl), fabs(Vr))) / 12;
 
         Vl = 12000 * Vl / max;
         Vr = 12000 * Vr / max;
 
-        left_motors.move_voltage(Vl);
-        right_motors.move_voltage(Vr);
+        left_motors.move_voltage(forwards ? Vl : -Vr);
+        right_motors.move_voltage(forwards ? Vr : -Vl);
     }
 };

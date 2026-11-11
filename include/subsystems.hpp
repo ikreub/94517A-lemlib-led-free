@@ -9,6 +9,7 @@
 #include <functional>
 #include "pathgen.hpp"
 #include <iostream>
+#include "RAMSETE/ramsete.hpp"
 
 inline pros::adi::Led led('C', 20);
 inline pros::adi::Led led2('D', 20);
@@ -108,6 +109,8 @@ inline lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         angular_controller, // angular PID settings
                         sensors // odometry sensors 
 );
+
+inline ramsete Ramsete(left_motors, right_motors, chassis, 2, .7, 80, 80, 450, 2, 7.5, 13.5, 14.5, 12.5, 2.75, .07, 3);
 
 inline pros::Rotation lift_tracker(-13);
 

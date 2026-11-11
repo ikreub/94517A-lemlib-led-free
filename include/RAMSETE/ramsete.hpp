@@ -1,5 +1,6 @@
 #pragma once
 
+#include "lemlib/chassis/chassis.hpp"
 #include "lyapunov_VC.hpp"
 
 struct time_speed{
@@ -65,7 +66,7 @@ struct path_data{
 };
 
 
-inline double PNR(double start, double target_legnth, int iterations, path Path){
+inline double PNR(double start, double target_legnth, int iterations, path& Path){
     double dist = 0;
     pos dif = pos(0,0);
     pos derivative;
@@ -81,9 +82,9 @@ inline double PNR(double start, double target_legnth, int iterations, path Path)
     return current;
 }
 
-class bezier : path{
+class bezier : public path{
     public:
-    bezier(pos A, pos B, pos C, pos D);
+    bezier(pos A, pos B, pos C, pos D) : A(A), B(B), C(C), D(D){}
 
     pos get(double t) override {
         double a = 1 - t;
@@ -118,6 +119,12 @@ struct ramsete_params{
 class ramsete{
     private:
 
+    ramsete_params rparams;
+
+    lemlib::Chassis& odometry;
+
+    pros::Task* task;
+
     double eMass;
 
     double A;
@@ -138,27 +145,34 @@ class ramsete{
 
     double gear_ratio = 450;
 
-    std::vector<pose> targets;
+    std::vector<path_data> Path;
 
-    std::vector<pose> Vl;
-    
-    std::vector<pose> Va;
-    
-    std::vector<pose> Al;
-    
-    std::vector<pose> Aa;
+    std::size_t Index = 0;
 
-    std::vector<std::uint32_t> times;
+    std::uint32_t timeout = 1000;
 
-    std::size_t I = 0;
+    std::uint32_t prev_pros_millis = 0;
 
-    void generate_path(path Path, ramsete_params params);
+    std::uint32_t Time = 0;
 
-    double curvature(double t, path Path);
+    bool forwards = true;
+
+    double error_range = .254;
+
+    void generate_path(path& Path, ramsete_params params);
+
+    static void task_entry(void* param);
+
+    void task_loop();
+
+    double curvature(double t, path& Path);
+
+    double get_vmax_percent(double global_max, std::vector<time_speed> dynamix_max, double t);
 
     public:
     ramsete(pros::MotorGroup& left_motors, 
             pros::MotorGroup& right_motors, 
+            lemlib::Chassis& drivetrain,
             double b,
             double zetta,
             double ka, 
@@ -173,11 +187,15 @@ class ramsete{
             double average_mass_of_wheel,
             int wheels_per_side);
 
-    void init();
+    ~ramsete();
 
     void follow_path(path Path, uint32_t timeout, ramsete_params params = {});
 
     void waitUntilDone();
 
     void waitUntilDist(double distance);
+
+    void disable(){
+        enabled = false;
+    }
 };
