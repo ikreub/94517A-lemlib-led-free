@@ -1,4 +1,5 @@
 #include "../include/RAMSETE/ramsete.hpp"
+#include <iostream>
 
 double sinc(double x){
     return (x == 0) ? 1 : sin(x) / x;
@@ -78,10 +79,12 @@ double ramsete::get_vmax_percent(double global_max, std::vector<time_speed> dyna
 }
 
 void ramsete::generate_path(path& Path, ramsete_params params){
+    std::cout << "generating path\n";
     std::vector<double> cp = {0};
     double S = 0;
     while (S <= 1){
         S = PNR(S, params.path_density_in * 0.0254, 4, Path);
+        std::cout << "t value: " << S << ", ";
         cp.push_back(S);
     }
 
@@ -134,6 +137,7 @@ void ramsete::generate_path(path& Path, ramsete_params params){
 
     this->Path = final_path;
     Index = 0;
+    std::cout << "path length: " << this->Path.size() << "\n";
 }
 
 void ramsete::follow_path(path Path, uint32_t timeout, ramsete_params params){
@@ -148,6 +152,7 @@ void ramsete::follow_path(path Path, uint32_t timeout, ramsete_params params){
 void ramsete::task_loop(){
     while(true){
         if(enabled){
+            std::cout << Index << " desired point: (" << Path[Index].x << ", " << Path[Index].y << ")\n";
             lemlib::Pose position = odometry.getPose(true);
             path_data& CPP = Path[Index];
 
@@ -185,6 +190,7 @@ void ramsete::task_loop(){
                 if(Index == Path.size() - 1){
                     if(Time >= Path[Index].time + rparams.extraTime){
                         enabled = false;
+                        std::cout << "disabled end of path\n";
                         left_motors.move(0);
                         right_motors.move(0);
                     }
@@ -196,6 +202,7 @@ void ramsete::task_loop(){
 
             if(Time > timeout){
                 enabled = false;
+                std::cout << "disabled in: " << timeout << " ms\n";
             }
         }
         Time += pros::millis() - prev_pros_millis;

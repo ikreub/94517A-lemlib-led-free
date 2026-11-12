@@ -38,17 +38,17 @@ struct pos{
 };
 
 struct pose {
-    pos pos;
+    pos posit;
     double theta;
 
     pose operator-(const pose& other) const{
-        return pose(this->pos - other.pos, this->theta - other.theta);
+        return pose(this->posit - other.posit, this->theta - other.theta);
     }
 };
 
 class path{
     public:
-    path();
+    path(){}
     virtual pos get(double t){return pos(0,0);}
     virtual pos get_derivative(double t){return pos(0,0);}
     virtual pos get_second_derivative(double t){return pos(0,0);}
@@ -65,20 +65,38 @@ struct path_data{
     uint32_t time;
 };
 
-
-inline double PNR(double start, double target_legnth, int iterations, path& Path){
-    double dist = 0;
-    pos dif = pos(0,0);
-    pos derivative;
+inline double PNR(double start, double target_length, int max_iterations, path& Path) {
+    const pos start_pos = Path.get(start);
+    const double tolerance = 1e-6;
     double current = start + 0.01;
-    double dw = 0;
-    for(int i = 0; i < iterations; ++i){
-        derivative = Path.get_derivative(current);
-        dif = Path.get(start) - Path.get(current);
-        dist = !(dif);
-        dw = (-dif.x * derivative.x - dif.y * derivative.y) / dist;
-        current = current - (dist - target_legnth) / dw;
+
+    for (int i = 0; i < max_iterations; ++i) {
+        pos dif = start_pos - Path.get(current);
+        double dist = !(dif); // Assumes operator! returns Euclidean norm
+        double error = dist - target_length;
+
+        // 1. Early exit if we are close enough
+        if (std::abs(error) < tolerance) {
+            break;
+        }
+
+        // 2. Guard against zero distance (current == start)
+        if (dist < 1e-9) {
+            current += 0.01;
+            continue;
+        }
+
+        pos derivative = Path.get_derivative(current);
+        double dw = (-dif.x * derivative.x - dif.y * derivative.y) / dist;
+
+        // 3. Guard against perpendicular tangent (zero derivative)
+        if (std::abs(dw) < 1e-9) {
+            break; 
+        }
+
+        current -= error / dw;
     }
+
     return current;
 }
 
