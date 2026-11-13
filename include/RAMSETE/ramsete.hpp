@@ -102,7 +102,7 @@ inline double PNR(double start, double target_length, int max_iterations, path& 
 
 class bezier : public path{
     public:
-    bezier(pos A, pos B, pos C, pos D) : A(A), B(B), C(C), D(D){}
+    bezier(pos A, pos B, pos C, pos D) : A(A * .0254), B(B * .0254), C(C * .0254), D(D * .0254){}
 
     pos get(double t) override {
         double a = 1 - t;
