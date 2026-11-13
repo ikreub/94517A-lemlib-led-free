@@ -54,6 +54,7 @@ void initialize() {
     Lift.disable();
     pros::delay(500);
     controller.rumble(".");
+    std::cout << "Lift_position: " << lift_tracker.get_position() << "\n";
     pros::Task screen_task([&]() {
         while (true) {
             move_lift();
@@ -138,7 +139,7 @@ void competition_initialize() {}
 void autonomous() {
     switch (page) {
     case 0:
-        elims();
+        left2_3();
         break;
     case 1:
         left1_4();
@@ -221,6 +222,10 @@ void opcontrol() {
             ac_timer = 0;
         }
 
+        if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
+            std::cout << "Lift_position: " << lift_tracker.get_position() << "\n";
+        }
+
         if(auto_clamp){
             cintake(127);
             if(ac_timer < 4500 || Claw.get() == false){
@@ -239,12 +244,6 @@ void opcontrol() {
 
         if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT) & controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)){
             autonomous();
-        }
-
-        if(lift_tracker.get_position() > 3688){
-            rightY = .9 * rightY;
-        }else if(lift_tracker.get_position() > 4688){
-            rightY = .7 * rightY;
         }
 
         // move the robot

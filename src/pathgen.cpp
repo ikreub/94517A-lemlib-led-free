@@ -27,7 +27,9 @@ void lift_mpc::init(){
         last_pos = rot_sen.get_position();
         pros::delay(20);
     }
+    std::cout << "set value: " << -.48 * radtopos << "\n";
     rot_sen.set_position(-.48 * radtopos);
+    std::cout << "class sen: " << rot_sen.get_position() << "\n";
     motors.move(0);
 }
 

@@ -57,7 +57,7 @@ inline pros::MotorGroup right_motors({16, 14}, pros::MotorGearset::blue);
 
 inline lemlib::Drivetrain drivetrain(&left_motors, &right_motors, 11.5, lemlib::Omniwheel::NEW_325, 480, 2);
 
-inline ScaledIMU imu(9, 1.0102);
+inline ScaledIMU imu(9, 1);//1.0102
 inline pros::Rotation vert(-4);
 inline pros::Rotation horiz(-11);
 
@@ -109,7 +109,7 @@ inline lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         sensors // odometry sensors 
 );
 
-inline pros::Rotation lift_tracker(-13);
+inline pros::Rotation lift_tracker(13);
 
 //void run_auton(int auton_number);
 
