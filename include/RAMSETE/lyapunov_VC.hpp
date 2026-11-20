@@ -70,7 +70,7 @@ class lydt{
          track_width(track_width * 0.0254){
         
         Ke = 360 / rpm / M_PI;
-        double Kt = Motors_per_side * Ke;
+        double Kt = 2 * Motors_per_side * Ke;
         double Ra = 3.8;
 
         max_linear = M_PI * wheel_radius * rpm / 30;
