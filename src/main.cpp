@@ -2,6 +2,8 @@
 #include "autons.hpp"
 #include "pros/misc.h"
 #include "subsystems.hpp"
+#include "mvlib/api.hpp"
+#include "mvlib/Optional/lemlib.hpp"
 
 /**
  * A callback function for LLEMU's center button.
@@ -54,6 +56,22 @@ void initialize() {
     Lift.disable();
     pros::delay(500);
     controller.rumble(".");
+
+    logger.setBuildDate(__DATE__);
+
+    logger.watch("Battery Voltage (V)", mvlib::LogLevel::INFO,
+    mvlib::WatchMode::onInterval, 1000,
+    []() { return pros::battery::get_voltage() / 1000.0; });
+
+    mvlib::setOdom(&chassis);
+    logger.setRobot({
+        .leftDrivetrain = &left_motors,
+        .rightDrivetrain = &right_motors
+    });
+
+    logger.start();
+    logger.info("Robot logger ready");
+
     pros::Task screen_task([&]() {
         while (true) {
             move_lift();

@@ -2,6 +2,7 @@
 
 #include "lemlib/chassis/chassis.hpp"
 #include "lyapunov_VC.hpp"
+#include "mvlib/api.hpp"
 
 struct time_speed{
     double path_time;
@@ -35,7 +36,13 @@ struct pos{
     double operator!(){
         return sqrt(this->x * this->x + this->y * this->y);
     }
+
 };
+
+inline std::ostream& operator<<(std::ostream& os, const pos& p){
+    os << "(" << p.x << ", " << p.y << ")";
+    return os;
+}
 
 struct pose {
     pos posit;
@@ -116,7 +123,6 @@ class bezier : public path{
         double a = 1 - t;
         return 6 * a * A + (18 * t - 12) * B + (6 - 18 * t) * C + 6 * t * D;
     }
-    private:
 
     pos A;
     pos B;
@@ -136,6 +142,8 @@ struct ramsete_params{
 
 class ramsete{
     private:
+
+    mvlib::Logger* logger;
 
     ramsete_params rparams;
 
@@ -203,11 +211,12 @@ class ramsete{
             double track_width,
             double wheel_diameter,
             double average_mass_of_wheel,
-            int wheels_per_side);
+            int wheels_per_side,
+            mvlib::Logger& log);
 
     ~ramsete();
 
-    void follow_path(path Path, uint32_t timeout, ramsete_params params = {});
+    void follow_path(path& Path, uint32_t timeout, ramsete_params params = {});
 
     void waitUntilDone();
 

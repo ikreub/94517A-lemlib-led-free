@@ -265,7 +265,14 @@ void matchloadright(double Voltage, double extra = 0){
 
 void lift_test(){
     chassis.setPose(0,0,0);
-    Ramsete.follow_path(bezier({0, 0}, {0, 24}, {24, 24}, {24, 48}), 3000, {.extraTime = 300});
+    bezier Path({0, 0}, {0, 24}, {24, 24}, {24, 48});
+    pros::delay(500);
+    std::cout << "A: " << Path.A << "\n";
+    std::cout << "B: " << Path.B << "\n";
+    std::cout << "C: " << Path.C << "\n";
+    std::cout << "D: " << Path.D << "\n";
+    pros::delay(500);
+    Ramsete.follow_path(Path, 3000, {.extraTime = 300});
     Ramsete.waitUntilDone();
 }
 

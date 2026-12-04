@@ -11,6 +11,8 @@
 #include <iostream>
 #include "RAMSETE/ramsete.hpp"
 
+inline mvlib::Logger& logger = mvlib::Logger::getInstance();
+
 inline pros::adi::Led led('C', 20);
 inline pros::adi::Led led2('D', 20);
 
@@ -22,7 +24,7 @@ public:
 
     // Overrides LemLib's call to get the rotation
     virtual double get_rotation() const override { 
-        return pros::c::imu_get_rotation(m_port) * m_scalar; 
+        return pros::Imu::get_rotation() * m_scalar; 
     }
 
 private:
@@ -110,7 +112,7 @@ inline lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         sensors // odometry sensors 
 );
 
-inline ramsete Ramsete(left_motors, right_motors, chassis, 2, .7, 80, 80, 450, 2, 7.5, 13.5, 14.5, 12.5, 2.75, .07, 3);
+inline ramsete Ramsete(left_motors, right_motors, chassis, 2, .7, 80, 80, 450, 2, 7.5, 13.5, 14.5, 12.5, 2.75, .07, 3, logger);
 
 inline pros::Rotation lift_tracker(-13);
 

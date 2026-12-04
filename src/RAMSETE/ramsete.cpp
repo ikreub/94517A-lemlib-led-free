@@ -20,7 +20,9 @@ ramsete::ramsete(pros::MotorGroup& left_motors,
                  double track_width,
                  double wheel_diameter,
                  double average_mass_of_wheel,
-                 int wheels_per_side) :
+                 int wheels_per_side,
+                 mvlib::Logger& log) :
+                 logger(&log),
                  left_motors(left_motors),
                  right_motors(right_motors),
                  odometry(drivetrain),
@@ -84,37 +86,56 @@ void ramsete::generate_path(path& Path, ramsete_params params){
     double S = 0;
     while (S <= 1){
         S = PNR(S, params.path_density_in * 0.0254, 4, Path);
-        std::cout << "t value: " << S << ", ";
+        //std::cout << "t value: " << S << ", \n";
         cp.push_back(S);
+        logger->addWaypoint("Left Goal", {
+            .tarX = 10,  // Target 10 x
+            .tarY = 8,   // 8 y
+            .tarT = 180, // And 180 degrees heading
+            .timeoutMs = 15000, // Timeout after 15 seconds
+            .linearTol = 0.5, // Consider reached if within 1.5 units
+        });
     }
 
     std::vector<double> vmax = {0};
 
+    //std::cout << "\nforward pass: \n";
+
     for (int i = 1; i < cp.size(); i++){
         vmax.push_back(fmin(sqrt(vmax[i - 1] * vmax[i - 1] - B * params.path_density_in * 0.0254 * vmax[i - 1] + A * params.path_density_in * 0.0254), velocity_controller.get_max_velocity() * get_vmax_percent(params.globalMaxSpeed, params.dynamic_max, cp[i]) / (1 + fabs(curvature(cp[i], Path)) * track_width / 2)));
+        //std::cout << "fp #" << i << ": " << vmax.back() << "\n";
     }
 
     vmax.back() = fmin(vmax.back(), params.endSpeed * velocity_controller.get_max_velocity());
     
     std::vector<double> omega(vmax.size(), vmax.back() * curvature(cp.back(), Path));
 
+    //std::cout << "\nbackward pass + angular velocity: \n";
+
     for(int i = vmax.size() - 1; i > 0; i--){
         vmax[i - 1] = fmin(vmax[i - 1], B * params.path_density_in * 0.0254 + 2 * sqrt(B * B * params.path_density_in * 0.0254 * params.path_density_in * 0.0254 + A * params.path_density_in * 0.0254 + vmax[i] * vmax[i]));
         omega[i - 1] = curvature(cp[i - 1], Path) * vmax[i - 1];
+        //std::cout << "bp #" << i - 1 << ": " << vmax.at(i - 1) << ", av #" << i - 1 << ": " << omega.at(i - 1) << "\n";
     }
 
     std::vector<double> t_param(vmax.size(), 0);
 
+    //std::cout << "time stepping: \n";
+
     for(int i = 1; i < vmax.size() - 1; i++){
         t_param[i] = t_param[i - 1] + 2 * params.path_density_in * 0.0254 / (vmax[i] + vmax[i - 1]);
+        //std::cout << "time " << i << ": " << t_param[i] << "\n";
     }
 
     std::vector<double> accel_a(vmax.size(), 0);
     std::vector<double> accel_l(vmax.size(), 0);
 
+    //std::cout << "acceleration calculations: \n";
+
     for(int i = 0; i < vmax.size() - 2; i++){
         accel_a[i] = (omega[i + 1] - omega[i]) / (t_param[i + 1] - t_param[i]);
         accel_l[i] = (vmax[i + 1] - vmax[i]) / (t_param[i + 1] - t_param[i]);
+        //std::cout << "linear " << i << ": " << accel_l[i] << ", angular " << i << ": " << accel_a[i] << "\n";
     }
 
     std::vector<path_data> final_path;
@@ -137,10 +158,12 @@ void ramsete::generate_path(path& Path, ramsete_params params){
 
     this->Path = final_path;
     Index = 0;
-    std::cout << "path length: " << this->Path.size() << "\n";
+    //std::cout << "path length: " << this->Path.size() << "\n";
 }
 
-void ramsete::follow_path(path Path, uint32_t timeout, ramsete_params params){
+void ramsete::follow_path(path& Path, uint32_t timeout, ramsete_params params){
+    //std::cout << "p at 0: " << Path.get(0) << ", p at 0.5" << Path.get(0.5) << ", p at 1: " << Path.get(1) << "\n\n";
+    //pros::delay(500);
     generate_path(Path, params);
     enabled = true;
     rparams = params;
@@ -152,7 +175,7 @@ void ramsete::follow_path(path Path, uint32_t timeout, ramsete_params params){
 void ramsete::task_loop(){
     while(true){
         if(enabled){
-            std::cout << Index << " desired point: (" << Path[Index].x << ", " << Path[Index].y << ")\n";
+            //std::cout << Index << " desired point: (" << Path[Index].x << ", " << Path[Index].y << ")\n";
             lemlib::Pose position = odometry.getPose(true);
             path_data& CPP = Path[Index];
 
