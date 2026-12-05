@@ -45,9 +45,7 @@ void on_right_button() {
     }
 }
 
-path_data watch_data = {0, 0, 0, 0, 0, 0, 0, 0};
-int task_index = 0;
-int max_index = 0;
+std::atomic<path_data> watch_data({0, 0, 0, 0, 0, 0, 0, 0});
 
 void initialize() {
     pros::lcd::initialize(); // initialize brain screen
@@ -67,11 +65,11 @@ void initialize() {
     mvlib::WatchMode::onInterval, 1000,
     []() { return pros::battery::get_voltage() / 1000.0; });
 
-    logger.watch("linear velocity", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.linear_v; });
-    logger.watch("angular velocity", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.angular_v; });
-    logger.watch("linear acceleration", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.linear_a; });
-    logger.watch("angular acceleration", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.angular_a; });
-    logger.watch("time", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.time; });
+    logger.watch("linear velocity", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.load().linear_v; });
+    logger.watch("angular velocity", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.load().angular_v; });
+    logger.watch("linear acceleration", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.load().linear_a; });
+    logger.watch("angular acceleration", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.load().angular_a; });
+    logger.watch("time", mvlib::LogLevel::INFO, mvlib::WatchMode::onChange, 40, [&]() { return watch_data.load().time; });
 
     mvlib::setOdom(&chassis);
     logger.setRobot({
@@ -83,15 +81,16 @@ void initialize() {
     logger.info("Robot logger ready");
 
     pros::Task watch_task([=]() {
+        int task_index = 0;
+        int max_index = 0;
         while (true) {
-            logger.info("running watch task");
             if(Ramsete.get_index() == 0){
                 task_index = 0;
                 max_index = Ramsete.get_max_index();
             }else{
                 task_index = fmax(task_index + 1, max_index);
             }
-            watch_data = Ramsete.get_data(task_index);
+            watch_data.store(Ramsete.get_data(task_index));
             pros::delay(40);
         }
     }, "watch_task");
