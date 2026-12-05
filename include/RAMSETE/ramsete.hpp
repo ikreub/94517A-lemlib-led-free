@@ -222,6 +222,18 @@ class ramsete{
 
     void waitUntilDist(double distance);
 
+    int get_index(){
+        return Index;
+    }
+
+    int get_max_index(){
+        return Path.size() - 1;
+    }
+
+    path_data get_data(int index){
+        return Path[index];
+    }
+
     void disable(){
         enabled = false;
     }

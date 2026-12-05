@@ -88,10 +88,9 @@ void ramsete::generate_path(path& Path, ramsete_params params){
         S = PNR(S, params.path_density_in * 0.0254, 4, Path);
         //std::cout << "t value: " << S << ", \n";
         cp.push_back(S);
-        logger->addWaypoint("Left Goal", {
-            .tarX = 10,  // Target 10 x
-            .tarY = 8,   // 8 y
-            .tarT = 180, // And 180 degrees heading
+        logger->addWaypoint("", {
+            .tarX = Path.get(cp.back()).x,  // Target 10 x
+            .tarY = Path.get(cp.back()).y,   // 8 y
             .timeoutMs = 15000, // Timeout after 15 seconds
             .linearTol = 0.5, // Consider reached if within 1.5 units
         });
