@@ -112,7 +112,7 @@ inline lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         sensors // odometry sensors 
 );
 
-inline ramsete Ramsete(left_motors, right_motors, chassis, 2, .7, 80, 80, 450, 2, 7.5, 13.5, 14.5, 12.5, 2.75, .07, 3, logger);
+inline ramsete Ramsete(left_motors, right_motors, chassis, 2, .7, 80, 80, 450, 2, 7.5, 13.5, 14.5, 12.5, 2.75, .07, 3);
 
 inline pros::Rotation lift_tracker(-13);
 

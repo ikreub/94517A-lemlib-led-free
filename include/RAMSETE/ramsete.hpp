@@ -140,10 +140,22 @@ struct ramsete_params{
     double error_range = 10;
 };
 
+inline std::ostream& operator<<(std::ostream& os, const std::vector<path_data>& path){
+    
+    if(path.size() == 0){
+        return os;
+    }else{
+        const path_data* C = nullptr;
+        for(size_t i = 0; i < path.size(); ++i){
+            C = &path.at(i);    
+            os << C->time << "\t" << C->angular_a << "\t" << C->angular_v << "\t" << C->linear_a << "\t" << C->linear_v << "\t" << C->theta << "\t" << C->x << "\t" << C->y << "\n";
+        }
+        return os;
+    }
+}
+
 class ramsete{
     private:
-
-    mvlib::Logger* logger;
 
     ramsete_params rparams;
 
@@ -211,8 +223,7 @@ class ramsete{
             double track_width,
             double wheel_diameter,
             double average_mass_of_wheel,
-            int wheels_per_side,
-            mvlib::Logger& log);
+            int wheels_per_side);
 
     ~ramsete();
 

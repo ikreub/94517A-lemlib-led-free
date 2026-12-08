@@ -20,9 +20,7 @@ ramsete::ramsete(pros::MotorGroup& left_motors,
                  double track_width,
                  double wheel_diameter,
                  double average_mass_of_wheel,
-                 int wheels_per_side,
-                 mvlib::Logger& log) :
-                 logger(&log),
+                 int wheels_per_side) :
                  left_motors(left_motors),
                  right_motors(right_motors),
                  odometry(drivetrain),
@@ -88,12 +86,6 @@ void ramsete::generate_path(path& Path, ramsete_params params){
         S = PNR(S, params.path_density_in * 0.0254, 4, Path);
         //std::cout << "t value: " << S << ", \n";
         cp.push_back(S);
-        logger->addWaypoint("", {
-            .tarX = Path.get(cp.back()).x,  // Target 10 x
-            .tarY = Path.get(cp.back()).y,   // 8 y
-            .timeoutMs = 15000, // Timeout after 15 seconds
-            .linearTol = 0.5, // Consider reached if within 1.5 units
-        });
     }
 
     std::vector<double> vmax = {0};
@@ -169,6 +161,7 @@ void ramsete::follow_path(path& Path, uint32_t timeout, ramsete_params params){
     this->timeout = timeout;
     Time = 0;
     error_range = .0254 * params.error_range;
+    std::cout << this->Path;
 }
 
 void ramsete::task_loop(){
